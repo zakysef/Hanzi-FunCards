@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#43334c">
+<title>Hanyu Jiaocheng · Kartu Kosakata & Radikal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <div class="bar-top">
+    <a class="brand" href="./"><span class="han" lang="zh-Hans">汉语教程</span> Fun Cards 翻卡</a>
+    <button id="burger" class="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu">☰</button>
+  </div>
+  <nav class="tabs" id="menu" aria-label="Menu utama">
+    <button data-mode="vocab" aria-current="page">Kosakata （生词）</button>
+    <button data-mode="cl">Kata Penggolong （量词）</button>
+    <button data-mode="rad">Radikal （部首）</button>
+    <button data-mode="group">Kelompok Radikal （部首组）</button>
+    <button data-mode="gram">Tata Bahasa （语法）</button>
+  </nav>
+</header>
+<p id="info">Memuat…</p>
+
+<main id="viewCards">
+  <div class="bar">
+    <button id="btnSearch" class="chip" data-only="vocab">🔍 Cari</button>
+    <button id="btnPick" class="chip" data-only="vocab">Bab ▾</button>
+    <button class="chip" data-opt="hp" aria-pressed="false">Sembunyikan pinyin</button>
+    <button class="chip" data-opt="ha" aria-pressed="false">Sembunyikan arti</button>
+    <button class="chip" data-opt="shuf" aria-pressed="false">Acak</button>
+    <button class="chip" data-opt="hard" aria-pressed="false">Hanya yang sulit</button>
+  </div>
+  <div id="card" class="card" tabindex="0" role="button" aria-label="Kartu, tekan untuk membalik">
+    <div class="face front" id="front"></div>
+    <div class="face back" id="back"></div>
+  </div>
+  <div class="nav">
+    <button id="prev" class="round" aria-label="Sebelumnya">◀</button>
+    <span id="count">0 / 0</span>
+    <button id="next" class="round" aria-label="Berikutnya">▶</button>
+  </div>
+  <div class="actions">
+    <button id="btnAudio">🔊 Dengar</button>
+    <button id="btnStroke">✍ Guratan</button>
+    <button id="btnHard" data-mark="hard">Sulit</button>
+    <button id="btnOk" data-mark="ok">Hafal</button>
+  </div>
+  <p class="hint">Ketuk kartu untuk membalik · ← → untuk pindah · geser di layar sentuh</p>
+</main>
+
+<main id="viewGroup" hidden>
+  <p class="hint">Aksara dari kosakata bab 1–25, dikelompokkan menurut radikalnya. Ketuk radikal untuk membuka daftar, ketuk aksara untuk membuka kartu kata yang memuatnya.</p>
+  <div id="groups" class="groups"></div>
+</main>
+
+<main id="viewGram" hidden>
+  <button id="gBtn" class="chip">Bab 10 ▾</button>
+  <div id="gList" class="glist"></div>
+  <button id="gGo" class="primary">Buka kosakata bab ini</button>
+  <p class="hint">Penjelasan dan contoh disusun ulang dengan kalimat sendiri berdasarkan poin yufa di <i>Hanyu Jiaocheng</i>. Rujuk buku untuk penjelasan lengkap.</p>
+</main>
+
+<main id="viewCl" hidden>
+  <input id="clq" type="search" class="search" placeholder="Cari benda: 书, shu, buku, kopi…" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <p class="hint">Pola: bilangan + penggolong + benda (三本书, 两杯茶). 一 dibaca yí sebelum nada 4 dan yì sebelum nada 1–3. Untuk 'dua' di depan penggolong dipakai 两. Label Bab menandai penggolong yang ada di kosakata buku.</p>
+  <div id="clList" class="groups"></div>
+</main>
+
+<dialog id="gpick">
+  <h2>Pilih bab</h2>
+  <div id="gChips" class="chips"></div>
+  <p class="hint">Bab yang pudar tidak memiliki bagian tata bahasa di buku.</p>
+  <button id="gClose" class="primary">Tutup</button>
+</dialog>
+
+<dialog id="pick">
+  <h2>Pilih bab</h2>
+  <div class="quick">
+    <button data-q="all">Semua</button>
+    <button data-q="h1">H1 (1–15)</button>
+    <button data-q="h2">H2 (16–25)</button>
+    <button data-q="none">Kosongkan</button>
+  </div>
+  <div id="chips" class="chips"></div>
+  <button id="applyPick" class="primary">Terapkan</button>
+</dialog>
+
+<dialog id="search">
+  <h2>Cari kata</h2>
+  <input id="q" type="search" placeholder="Hanzi, pinyin, atau arti…" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <ul id="results" class="results"></ul>
+  <button id="closeSearch" class="primary">Tutup</button>
+</dialog>
+
+<dialog id="stroke">
+  <h2 id="strokeTitle">Urutan guratan</h2>
+  <div id="writers" class="writers"></div>
+  <button id="closeStroke" class="primary">Tutup</button>
+</dialog>
+
+<footer>Data kosakata mengacu pada <i>Hanyu Jiaocheng</i>. Data guratan: Hanzi Writer / Make Me a Hanzi. Pengelompokan radikal: Make Me a Hanzi.</footer>
+<script src="js/hanzi-writer.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
