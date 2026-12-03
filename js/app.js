@@ -132,7 +132,7 @@ $('#btnStroke').onclick = () => {
   if (!window.HanziWriter) wrap.innerHTML = '<p class="err">Library guratan gagal dimuat.</p>';
   else chars.forEach(ch => {
     const el = document.createElement('div'); el.className = 'w';
-    el.innerHTML = `<div class="box"></div><div class="row"><button>${ic('play')}Animasi</button><button>${ic('pencil')}Latihan</button></div><div class="status" role="status"></div><p class="cnt"></p><div class="chart"></div><div class="err"></div>`;
+    el.innerHTML = `<div class="lt"><div class="box"></div><div class="row"><button>${ic('play')}Animasi</button><button>${ic('pencil')}Latihan</button></div><div class="status" role="status"></div><div class="err"></div></div><div class="side2"><p class="cnt"></p><div class="chart"></div></div>`;
     wrap.append(el);
     const box = el.querySelector('.box'), st = el.querySelector('.status'), err = el.querySelector('.err'), [a, q] = el.querySelectorAll('button');
     let w, outline;

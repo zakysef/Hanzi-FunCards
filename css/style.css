@@ -1,6 +1,6 @@
 :root{--bg:#f5f5f5;--pink:#ff85bb;--hot:#e83c91;--plum:#43334c;--deep:#b3226f;--line:#ecd3e0;
 --grad:linear-gradient(135deg,#43334c 0%,#a3306f 60%,#e83c91 100%);--grad-soft:linear-gradient(135deg,#e83c91,#b3226f);
---kai:"LXGW WenKai","KaiTi","楷体","STKaiti","Kaiti SC","BiauKai","AR PL UKai CN","Noto Serif SC",serif}
+--kai:"KaiTi","楷体","KaiTi_GB2312","STKaiti","Kaiti SC","BiauKai","LXGW WenKai","AR PL UKai CN","Noto Serif SC",serif}
 *{box-sizing:border-box;margin:0}
 body{font-family:Poppins,system-ui,sans-serif;color:var(--plum);min-height:100vh;display:flex;flex-direction:column;align-items:center;
 background:radial-gradient(60vmax 40vmax at 100% -5%,rgba(67,51,76,.35),transparent 60%),radial-gradient(50vmax 40vmax at -10% 105%,rgba(232,60,145,.3),transparent 60%),var(--bg);background-attachment:fixed}
@@ -142,8 +142,8 @@ header{width:100%;background:var(--grad);color:#fff;position:sticky;top:0;z-inde
 /* ===== layout responsif ===== */
 main{max-width:1180px;padding:16px 20px 8px}
 .side,.stage{display:contents}
-.side>.sbarw,.side>.bar,.side>.hint{width:100%;max-width:520px}
-.side>.hint{order:9}
+.side>.sbarw,.side>.bar,.side>.actions,.side>.hint{width:100%;max-width:520px}
+.side>.sbarw{order:1}.side>.bar{order:2}.stage>.card{order:3}.stage>.nav{order:4}.side>.actions{order:5}.side>.hint{order:6}
 .card,.nav,.actions{max-width:520px}
 .gwrap,.gsec{width:100%}
 .gsec h3{font-size:1rem;margin:18px 0 8px;color:var(--plum)}
@@ -157,12 +157,12 @@ main{max-width:1180px;padding:16px 20px 8px}
   #viewCards{display:grid;grid-template-columns:320px minmax(0,540px);gap:36px;justify-content:center;align-items:start;padding-top:24px}
   .side{display:flex;flex-direction:column;gap:14px;position:sticky;top:96px;background:rgba(255,255,255,.72);border:1.5px solid var(--pink);border-radius:22px;padding:18px}
   .stage{display:flex;flex-direction:column;align-items:center;gap:14px}
-  .side>.sbarw,.side>.bar,.side>.hint{max-width:none}
+  .side>.sbarw,.side>.bar,.side>.actions,.side>.hint{max-width:none}
   .side .bar{flex-direction:column;align-items:stretch}
   .side .chip{justify-content:flex-start;border-radius:12px}
-  .side>.hint{order:0;text-align:left}
+  .side>.hint{text-align:left}
   .stage .card{max-width:540px;height:min(32rem,calc(100vh - 240px));min-height:24rem}
-  .nav,.actions{max-width:540px}
+  .nav{max-width:540px}
 }
 
 @media (max-width:999px){
@@ -171,3 +171,15 @@ main{max-width:1180px;padding:16px 20px 8px}
   .side>.bar .chip{flex:none}
   .card{height:min(26rem,54vh);min-height:21rem}
 }
+
+/* ===== dialog guratan: bagan di samping animasi (laptop) ===== */
+.lt,.side2{display:flex;flex-direction:column;align-items:center;gap:6px}
+@media (min-width:760px){
+  #stroke{width:min(92vw,820px)}
+  .writers{flex-direction:column;align-items:stretch;gap:18px}
+  .w{flex-direction:row;align-items:flex-start;justify-content:center;gap:28px;padding-bottom:16px;border-bottom:1px dashed var(--pink)}
+  .w:last-child{border-bottom:0;padding-bottom:0}
+  .side2{flex:1;align-items:flex-start;padding-top:4px}
+  .chart{justify-content:flex-start;max-width:none}
+}
+@media (min-width:760px){.chart svg{width:72px;height:72px}}
