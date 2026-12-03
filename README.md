@@ -21,3 +21,8 @@ Jumlah kata per bab dicatat di `data/index.json`.
 
 ## Font
 Aksara Han memakai KaiTi (楷体) lewat font perangkat. Android umumnya tidak punya KaiTi, sehingga jatuh ke font serif.
+
+## Pembaruan terbaru
+- Kolom pencarian di setiap bagian (kosakata, radikal, kelompok radikal, tata bahasa, penggolong).
+- Data radikal mengikuti dokumen kelas (56 radikal); 肉字旁 dan 月字旁 dipisah. Kelompok radikal dibagi menurut posisi dan jenis nama (字旁, 旁, 点水/点底, 头/盖, 底, 框/耳刀/立人).
+- Ikon SVG menggantikan emoji; layout dua kolom di laptop.
