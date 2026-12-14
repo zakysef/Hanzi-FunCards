@@ -7,11 +7,13 @@ const ic = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`
 const fetchJSON = async u => (await fetch(u)).json();
 const key = d => d.h + '|' + d.p;
 const POSL = { kiri: 'Sisi kiri · 字旁/旁', atas: 'Atas · 字头/头/盖', bawah: 'Bawah · 底', lain: 'Bingkai · 耳刀 · 立人' };
+const POS = { n: ['名词', 'míngcí', 'kata benda'], v: ['动词', 'dòngcí', 'kata kerja'], a: ['形容词', 'xíngróngcí', 'kata sifat'], r: ['代词', 'dàicí', 'kata ganti'], m: ['数词', 'shùcí', 'kata bilangan'], q: ['量词', 'liàngcí', 'kata penggolong'], d: ['副词', 'fùcí', 'kata keterangan'], p: ['介词', 'jiècí', 'kata depan'], c: ['连词', 'liáncí', 'kata sambung'], u: ['助词', 'zhùcí', 'partikel'], e: ['叹词', 'tàncí', 'kata seru'], o: ['拟声词', 'nǐshēngcí', 'onomatope'], aux: ['能愿动词', 'néngyuàn dòngcí', 'kata kerja modal'], np: ['专有名词', 'zhuānyǒu míngcí', 'nama diri'], f: ['方位词', 'fāngwèicí', 'kata arah'], t: ['时间词', 'shíjiāncí', 'kata waktu'], ph: ['短语', 'duǎnyǔ', 'frasa / ungkapan'] };
+const posHtml = w => w && w.length ? `<div class="pos">${w.filter(c => POS[c]).map(c => `<span><b lang="zh-Hans">${POS[c][0]}</b><i>${POS[c][1]}</i>${POS[c][2]}</span>`).join('')}</div>` : '';
 const PH = { vocab: 'Cari: 你好, nihao, halo…', rad: 'Cari: 氵, shui, air, 三点水…' };
 
 let index = [], cache = {}, deck = [], i = 0, label = '', mode = 'vocab', radData = [], radCh = null, groups = null, all = null, found = [];
 let sel = new Set(store('sel') || []);
-let opt = Object.assign({ hp: false, ha: false, shuf: false, hard: false }, store('opt') || {});
+let opt = Object.assign({ hp: false, ha: false, shuf: false, hard: false, sup: true }, store('opt') || {});
 let marks = store('marks') || {};
 
 const shuffle = d => { for (let k = d.length - 1; k > 0; k--) { const j = Math.random() * (k + 1) | 0; [d[k], d[j]] = [d[j], d[k]]; } return d; };
@@ -32,6 +34,7 @@ async function build() {
   try { await Promise.all([...sel].filter(b => !cache[b]).map(async b => { cache[b] = await fetchJSON(`data/bab-${String(b).padStart(2, '0')}.json`); })); }
   catch { $('#info').textContent = 'Gagal memuat data. Buka lewat server/GitHub Pages, bukan file://'; return; }
   let d = [...sel].sort((a, b) => a - b).flatMap(b => cache[b].map(x => ({ ...x, bab: b })));
+  if (!opt.sup) d = d.filter(x => !x.s);
   if (opt.hard) d = d.filter(x => marks[key(x)] === 'hard'); if (opt.shuf) shuffle(d);
   deck = d; i = 0; label = ''; render();
 }
@@ -43,7 +46,7 @@ function render() {
   $('#info').textContent = label ? `${label} · ${deck.length} kartu · pilih menu lagi untuk kembali` : mode === 'rad' ? `${deck.length} kartu radikal · hafal ${ok}` : `${sel.size} bab dipilih · ${deck.length} kartu · hafal ${ok}`;
   $('#count').textContent = deck.length ? `${i + 1} / ${deck.length}` : '0 / 0';
   if (!d) { $('#front').innerHTML = `<div class="id">${opt.hard ? 'Belum ada kata yang ditandai sulit.' : 'Pilih minimal satu bab.'}</div>`; $('#back').innerHTML = ''; return; }
-  $('#front').innerHTML = `<span class="tag">${d.rad ? 'Radikal ' + d.no : 'Bab ' + d.bab}</span><div class="hanzi" lang="zh-Hans">${esc(d.h)}</div>` + slot('py', opt.hp, d.p) + slot('id', opt.ha, d.a);
+  $('#front').innerHTML = `<span class="tag${d.s ? ' sup' : ''}">${d.rad ? 'Radikal ' + d.no : 'Bab ' + d.bab + (d.s ? ' · 补充生词' : '')}</span><div class="hanzi" lang="zh-Hans">${esc(d.h)}</div>` + slot('py', opt.hp, d.p) + slot('id', opt.ha, d.a) + posHtml(d.w);
   $('#back').innerHTML = d.rad ? radBack(d) : `<span class="tag">Contoh kalimat</span><div class="sent" lang="zh-Hans">${esc(d.ch)}</div>` + slot('py', opt.hp, d.cp) + slot('id', opt.ha, d.ca) + (d.g ? `<div class="gram"><b>Tata bahasa:</b> ${esc(d.g)}</div>` : '');
   ['hard', 'ok'].forEach(m => $(`[data-mark=${m}]`).classList.toggle('on', marks[key(d)] === m));
 }
@@ -108,7 +111,7 @@ async function runSearch() {
     if (!all) { ul.innerHTML = '<li class="none">Memuat…</li>'; try { await loadAll(); } catch { ul.innerHTML = '<li class="none">Gagal memuat data.</li>'; return; } if ($('#q2').value.trim() !== q) return; }
     found = searchVocab(q).slice(0, 60);
   }
-  ul.innerHTML = found.length ? found.map((d, k) => `<li><button data-k="${k}"><span class="rh" lang="zh-Hans">${esc(d.h)}</span><span class="rp">${esc(d.p)}</span><span class="ra">${esc(d.a)}</span><span class="rb">${d.rad ? 'Radikal ' + d.no : 'Bab ' + d.bab}</span></button></li>`).join('') : '<li class="none">Tidak ditemukan.</li>';
+  ul.innerHTML = found.length ? found.map((d, k) => `<li><button data-k="${k}"><span class="rh" lang="zh-Hans">${esc(d.h)}</span><span class="rp">${esc(d.p)}</span><span class="ra">${esc(d.a)}</span><span class="rb">${d.rad ? 'Radikal ' + d.no : 'Bab ' + d.bab + (d.s ? ' · 补充' : '')}</span></button></li>`).join('') : '<li class="none">Tidak ditemukan.</li>';
 }
 $('#q2').addEventListener('input', runSearch);
 $('#q2').addEventListener('focus', () => { if ($('#q2').value.trim()) runSearch(); });
@@ -171,12 +174,19 @@ function setMode(m, keep) {
   $$('.tabs [data-mode]').forEach(x => x.dataset.mode === m ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
   ['viewCards', 'viewGroup', 'viewGram', 'viewCl'].forEach(id => $('#' + id).hidden = id !== VIEW[m]);
   $$('[data-only]').forEach(x => x.hidden = x.dataset.only !== m);
-  $('header').classList.remove('open'); $('#burger').setAttribute('aria-expanded', 'false');
+  closeNav(); closeSheet();
+  $$('.ng').forEach(g => g.classList.toggle('active', !!g.querySelector('[aria-current]')));
   if (m === 'vocab' || m === 'rad') { $('#q2').value = ''; $('#sres').hidden = true; $('#q2').placeholder = PH[m]; }
   if (m === 'group') drawGroups(); else if (m === 'gram') drawGram(); else if (m === 'cl') drawCl(); else if (!keep) build();
 }
 $$('.tabs [data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
-$('#burger').onclick = () => { const o = $('header').classList.toggle('open'); $('#burger').setAttribute('aria-expanded', o); };
+function closeNav() { $$('.ng.open').forEach(g => { g.classList.remove('open'); g.querySelector('.nbtn').setAttribute('aria-expanded', 'false'); }); }
+function closeSheet() { $('header').classList.remove('open'); $('#burger').setAttribute('aria-expanded', 'false'); document.body.classList.remove('noscroll'); }
+$('#burger').onclick = () => { const o = $('header').classList.toggle('open'); $('#burger').setAttribute('aria-expanded', o); document.body.classList.toggle('noscroll', o); };
+$$('.nbtn[aria-haspopup]').forEach(b => b.onclick = e => { e.stopPropagation(); const g = b.parentElement, was = g.classList.contains('open'); closeNav(); if (!was) { g.classList.add('open'); b.setAttribute('aria-expanded', 'true'); } });
+document.addEventListener('click', e => { if (!e.target.closest('.ng')) closeNav(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeNav(); closeSheet(); } });
+$('#menu').addEventListener('click', e => { if (e.target === $('#menu')) closeSheet(); });
 
 /* ---------- kelompok radikal ---------- */
 const GSEC = [['kiri', 'Sisi kiri (字旁 / 旁)'], ['atas', 'Bagian atas (字头 / 头 / 盖)'], ['bawah', 'Bagian bawah (底)'], ['lain', 'Bingkai, telinga, dan lainnya (框 · 耳刀 · 立人)']];

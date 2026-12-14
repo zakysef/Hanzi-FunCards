@@ -23,18 +23,31 @@
   <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
 </svg>
 <header>
   <div class="bar-top">
-    <a class="brand" href="./"><span class="han" lang="zh-Hans">汉语教程</span> Fun Cards 翻卡</a>
+    <a class="brand" href="./"><span class="han" lang="zh-Hans">汉语教程</span> Fun Cards <span lang="zh-Hans" style="font-size: 1.50rem;">翻卡</span></a>
     <button id="burger" class="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg class="ic ic-menu"><use href="#i-menu"/></svg><svg class="ic ic-x"><use href="#i-x"/></svg></button>
   </div>
   <nav class="tabs" id="menu" aria-label="Menu utama">
-    <button data-mode="vocab" aria-current="page">Kosakata （生词）</button>
-    <button data-mode="cl">Kata Penggolong （量词）</button>
-    <button data-mode="rad">Radikal （部首）</button>
-    <button data-mode="group">Kelompok Radikal （部首组）</button>
-    <button data-mode="gram">Tata Bahasa （语法）</button>
+    <div class="ng">
+      <button class="nbtn" aria-haspopup="true" aria-expanded="false"><span>Kosakata <small lang="zh-Hans">生词</small></span><svg class="ic"><use href="#i-down"/></svg></button>
+      <div class="nsub">
+        <button data-mode="vocab"><b>Flashcard</b><small lang="zh-Hans">生词 + 补充生词 · kosakata dan kata tambahan</small></button>
+        <button data-mode="cl"><b>Kata Penggolong</b><small lang="zh-Hans">量词 · cari penggolong menurut benda</small></button>
+      </div>
+    </div>
+    <div class="ng">
+      <button class="nbtn" aria-haspopup="true" aria-expanded="false"><span>Radikal <small lang="zh-Hans">部首</small></span><svg class="ic"><use href="#i-down"/></svg></button>
+      <div class="nsub">
+        <button data-mode="rad"><b>Flashcard Radikal</b><small lang="zh-Hans">部首 · kartu 56 radikal</small></button>
+        <button data-mode="group"><b>Kelompok Radikal</b><small lang="zh-Hans">部首组 · aksara per radikal</small></button>
+      </div>
+    </div>
+    <div class="ng">
+      <button class="nbtn" data-mode="gram"><span>Tata Bahasa <small lang="zh-Hans">语法</small></span></button>
+    </div>
   </nav>
 </header>
 <p id="info">Memuat…</p>
@@ -49,6 +62,7 @@
       <button id="btnPick" class="chip" data-only="vocab">Bab ▾</button>
       <button class="chip" data-opt="hp" aria-pressed="false">Sembunyikan pinyin</button>
       <button class="chip" data-opt="ha" aria-pressed="false">Sembunyikan arti</button>
+      <button class="chip" data-opt="sup" data-only="vocab" aria-pressed="true">Kata tambahan 补充</button>
       <button class="chip" data-opt="shuf" aria-pressed="false">Acak</button>
       <button class="chip" data-opt="hard" aria-pressed="false">Hanya yang sulit</button>
     </div>
@@ -76,7 +90,7 @@
 <main id="viewGroup" hidden>
   <div class="sbarw wide-bar"><input id="gq" class="search" type="search" placeholder="Cari radikal atau aksara: 氵, 说, shui, air…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Cari radikal"></div>
   <div id="gFams" class="bar"></div>
-  <p class="hint">Aksara dari kosakata bab 1–25, dikelompokkan menurut radikal di dokumen kelas. Ketuk radikal untuk membuka daftar, ketuk aksara untuk membuka kartu kata yang memuatnya.</p>
+  <p class="hint">Aksara dari kosakata bab 1–30, dikelompokkan menurut radikal di dokumen kelas. Ketuk radikal untuk membuka daftar, ketuk aksara untuk membuka kartu kata yang memuatnya.</p>
   <div id="groups" class="gwrap"></div>
 </main>
 
@@ -108,7 +122,7 @@
   <div class="quick">
     <button data-q="all">Semua</button>
     <button data-q="h1">H1 (1–15)</button>
-    <button data-q="h2">H2 (16–25)</button>
+    <button data-q="h2">H2 (16–30)</button>
     <button data-q="none">Kosongkan</button>
   </div>
   <div id="chips" class="chips"></div>
