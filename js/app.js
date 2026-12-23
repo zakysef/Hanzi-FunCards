@@ -13,7 +13,7 @@ const PH = { vocab: 'Cari: 你好, nihao, halo…', rad: 'Cari: 氵, shui, air, 
 
 let index = [], cache = {}, deck = [], i = 0, label = '', mode = 'vocab', radData = [], radCh = null, groups = null, all = null, found = [];
 let sel = new Set(store('sel') || []);
-let opt = Object.assign({ hp: false, ha: false, shuf: false, hard: false, sup: true }, store('opt') || {});
+let opt = Object.assign({ hp: false, ha: false, shuf: false, hard: false, sup: true, dk: false }, store('opt') || {});
 let marks = store('marks') || {};
 
 const shuffle = d => { for (let k = d.length - 1; k > 0; k--) { const j = Math.random() * (k + 1) | 0; [d[k], d[j]] = [d[j], d[k]]; } return d; };
@@ -26,7 +26,9 @@ async function loadAll() {
   await Promise.all(index.filter(c => !cache[c.bab]).map(async c => { cache[c.bab] = await fetchJSON(`data/bab-${String(c.bab).padStart(2, '0')}.json`); }));
   return all = index.flatMap(c => cache[c.bab].map(x => ({ ...x, bab: c.bab })));
 }
+let dk = [], kal = {};
 async function build() {
+  if (mode === 'vocab' && opt.dk) { let d = [...dk]; if (opt.hard) d = d.filter(x => marks[key(x)] === 'hard'); if (opt.shuf) shuffle(d); deck = d; i = 0; label = ''; render(); return; }
   if (mode === 'rad') {
     let d = radCards(); if (opt.hard) d = d.filter(x => marks[key(x)] === 'hard'); if (opt.shuf) shuffle(d);
     deck = d; i = 0; label = ''; render(); return;
@@ -46,8 +48,8 @@ function render() {
   $('#info').textContent = label ? `${label} · ${deck.length} kartu · pilih menu lagi untuk kembali` : mode === 'rad' ? `${deck.length} kartu radikal · hafal ${ok}` : `${sel.size} bab dipilih · ${deck.length} kartu · hafal ${ok}`;
   $('#count').textContent = deck.length ? `${i + 1} / ${deck.length}` : '0 / 0';
   if (!d) { $('#front').innerHTML = `<div class="id">${opt.hard ? 'Belum ada kata yang ditandai sulit.' : 'Pilih minimal satu bab.'}</div>`; $('#back').innerHTML = ''; return; }
-  $('#front').innerHTML = `<span class="tag${d.s ? ' sup' : ''}">${d.rad ? 'Radikal ' + d.no : 'Bab ' + d.bab + (d.s ? ' · 补充生词' : '')}</span><div class="hanzi" lang="zh-Hans">${esc(d.h)}</div>` + slot('py', opt.hp, d.p) + slot('id', opt.ha, d.a) + posHtml(d.w);
-  $('#back').innerHTML = d.rad ? radBack(d) : `<span class="tag">Contoh kalimat</span><div class="sent" lang="zh-Hans">${esc(d.ch)}</div>` + slot('py', opt.hp, d.cp) + slot('id', opt.ha, d.ca) + (d.g ? `<div class="gram"><b>Tata bahasa:</b> ${esc(d.g)}</div>` : '');
+  $('#front').innerHTML = `<span class="tag${d.s ? ' sup' : ''}">${d.rad ? 'Radikal ' + d.no : d.dk ? 'Diktat Bab ' + d.dk : 'Bab ' + d.bab + (d.s ? ' · 补充生词' : '')}</span><div class="hanzi" lang="zh-Hans">${esc(d.h)}</div>` + slot('py', opt.hp, d.p) + slot('id', opt.ha, d.a) + posHtml(d.w);
+  $('#back').innerHTML = d.rad ? radBack(d) : d.dk ? `<span class="tag">Diktat Bab ${d.dk}</span><div class="id">Belum ada contoh kalimat.</div>` : kal[d.h] ? `<span class="tag">Contoh per jenis kata</span>` + kal[d.h].map(s => `<div class="gram">${posHtml([s[0]])}<div class="sent" lang="zh-Hans">${esc(s[1])}</div>` + slot('py', opt.hp, s[2]) + slot('id', opt.ha, s[3]) + '</div>').join('') : `<span class="tag">Contoh kalimat</span><div class="sent" lang="zh-Hans">${esc(d.ch)}</div>` + slot('py', opt.hp, d.cp) + slot('id', opt.ha, d.ca) + (d.g ? `<div class="gram"><b>Tata bahasa:</b> ${esc(d.g)}</div>` : '');
   ['hard', 'ok'].forEach(m => $(`[data-mark=${m}]`).classList.toggle('on', marks[key(d)] === m));
 }
 const go = n => { if (!deck.length) return; i = (i + n + deck.length) % deck.length; render(); };
@@ -55,7 +57,7 @@ $('#card').addEventListener('click', e => { const h = e.target.closest('.hid'); 
 $('#card').addEventListener('keydown', e => { if (e.key === 'Enter') $('#card').classList.toggle('flipped'); });
 $('#prev').onclick = () => go(-1); $('#next').onclick = () => go(1);
 document.addEventListener('keydown', e => {
-  if (['group', 'gram', 'cl'].includes(mode) || $('dialog[open]') || /BUTTON|INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (['group', 'gram', 'cl', 'quiz'].includes(mode) || $('dialog[open]') || /BUTTON|INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
   if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1);
   if (e.code === 'Space') { e.preventDefault(); $('#card').classList.toggle('flipped'); }
 });
@@ -80,7 +82,7 @@ function speak(t) {
   s.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/[()（）…]/g, '')), v = pickVoice();
   if (v) u.voice = v; u.lang = v ? v.lang : 'zh-CN'; u.rate = .75; s.speak(u);
 }
-$('#btnAudio').onclick = () => { const d = deck[i]; if (d) speak(d.rad ? d.n : $('#card').classList.contains('flipped') ? d.ch : d.h); };
+$('#btnAudio').onclick = () => { const d = deck[i]; if (d) speak(d.rad ? d.n : $('#card').classList.contains('flipped') && d.ch ? (kal[d.h] ? kal[d.h][0][1] : d.ch) : d.h); };
 
 /* ---------- pilih bab (kosakata) ---------- */
 const drawChips = () => $('#chips').innerHTML = index.map(c => `<label><input type="checkbox" value="${c.bab}" ${sel.has(c.bab) ? 'checked' : ''}>Bab ${c.bab}</label>`).join('');
@@ -168,16 +170,16 @@ $('#btnStroke').onclick = () => {
 $('#closeStroke').onclick = () => $('#stroke').close();
 
 /* ---------- menu & mode ---------- */
-const VIEW = { vocab: 'viewCards', rad: 'viewCards', group: 'viewGroup', gram: 'viewGram', cl: 'viewCl' };
+const VIEW = { vocab: 'viewCards', rad: 'viewCards', group: 'viewGroup', gram: 'viewGram', cl: 'viewCl', quiz: 'viewQuiz' };
 function setMode(m, keep) {
   mode = m;
   $$('.tabs [data-mode]').forEach(x => x.dataset.mode === m ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
-  ['viewCards', 'viewGroup', 'viewGram', 'viewCl'].forEach(id => $('#' + id).hidden = id !== VIEW[m]);
+  ['viewCards', 'viewGroup', 'viewGram', 'viewCl', 'viewQuiz'].forEach(id => $('#' + id).hidden = id !== VIEW[m]);
   $$('[data-only]').forEach(x => x.hidden = x.dataset.only !== m);
   closeNav(); closeSheet();
   $$('.ng').forEach(g => g.classList.toggle('active', !!g.querySelector('[aria-current]')));
   if (m === 'vocab' || m === 'rad') { $('#q2').value = ''; $('#sres').hidden = true; $('#q2').placeholder = PH[m]; }
-  if (m === 'group') drawGroups(); else if (m === 'gram') drawGram(); else if (m === 'cl') drawCl(); else if (!keep) build();
+  if (m === 'group') drawGroups(); else if (m === 'gram') drawGram(); else if (m === 'cl') drawCl(); else if (m === 'quiz') startQuiz(); else if (!keep) build();
 }
 $$('.tabs [data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
 function closeNav() { $$('.ng.open').forEach(g => { g.classList.remove('open'); g.querySelector('.nbtn').setAttribute('aria-expanded', 'false'); }); }
@@ -291,6 +293,7 @@ $('#clq').addEventListener('input', () => { if (cl) showCl(); });
   catch { $('#info').textContent = 'Gagal memuat data. Buka lewat server/GitHub Pages, bukan file://'; return; }
   if (!sel.size) sel = new Set(index.map(c => c.bab));
   try { radData = (await fetchJSON('data/radikal.json')).data; radCh = await fetchJSON('data/radikal-guratan.json'); } catch { radData = []; }
+  try { dk = await fetchJSON('data/diktat.json'); kal = await fetchJSON('data/kalimat.json'); } catch {}
   labelPick(); setMode('vocab');
 })();
 })();
