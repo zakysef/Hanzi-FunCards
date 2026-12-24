@@ -240,3 +240,16 @@ body::before{left:-2rem;bottom:-2rem}body::after{right:-1rem;top:5rem;content:"â
 .dkh{grid-column:1/-1;font-size:.9rem;margin-top:6px}
 .qbox{border:2px solid #43334c;box-shadow:8px 8px 0 #ff85bb;text-align:center}
 .qrow{justify-content:center}.qrow button.right{background:#1f7a4d;color:#fff;border-color:#1f7a4d}.qrow button.wrong{background:#b3226f;color:#fff}
+
+/* lukisan tinta: gunung, sakura, bangau */
+body{background:#f5f5f5}
+body::before,body::after{content:"";position:fixed;z-index:-1;pointer-events:none;opacity:1;font-size:0}
+body::before{left:0;right:0;bottom:0;top:auto;height:min(34vh,260px);background:url(gunung.svg) center bottom/cover no-repeat}
+body::after{right:0;top:0;left:auto;width:min(46vw,440px);aspect-ratio:16/9;background:url(sakura.svg) top right/contain no-repeat;opacity:.85}
+.qbox{box-shadow:none;border-color:#43334c;background:#fff}
+.qsel{position:relative;width:100%;max-width:640px}
+.qsel .search{background-image:none;padding-left:18px;text-align:left;font-weight:600;cursor:pointer}
+#qTypes{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;background:#fff;border:2px solid #43334c;border-radius:14px;padding:6px;display:flex;flex-direction:column}
+#qTypes .chip{border:0;justify-content:flex-start}
+.qbox .qrow{flex-direction:column}.qbox .qrow:has(button:nth-child(4)),.qbox .qrow:empty{flex-direction:row}
+@media (max-width:760px){.bar-top{flex:1;justify-content:space-between}body::after{width:56vw;opacity:.55}.brand{font-size:.9rem}}

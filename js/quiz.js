@@ -19,7 +19,9 @@ window.startQuiz = async () => {
   const babs = (await json('data/index.json')).map(x => x.bab).filter(b => !sel || !sel.length || sel.includes(b));
   book = (await Promise.all(babs.map(b => json(`data/bab-${String(b).padStart(2, '0')}.json`)))).flat();
   pg = await json('data/penggolong.json');
-  $('#qTypes').replaceChildren(...T.map((t, k) => { const b = el('button', t, 'chip'); b.setAttribute('aria-pressed', k === type); b.onclick = () => { type = k; window.startQuiz(); }; return b; }));
+  $('#qTypes').replaceChildren(...T.map((t, k) => { const b = el('button', t, 'chip'); b.setAttribute('aria-pressed', k === type); b.onclick = () => { $('#qTypes').hidden = true; $('#qBtn').setAttribute('aria-expanded', false); type = k; window.startQuiz(); }; return b; }));
+  $('#qBtn').textContent = `${T[type]} ▾`;
+  $('#qBtn').onclick = () => { const h = $('#qTypes').hidden; $('#qTypes').hidden = !h; $('#qBtn').setAttribute('aria-expanded', h); };
   ask();
 };
 function ask() {

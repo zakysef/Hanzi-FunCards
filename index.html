@@ -35,7 +35,6 @@
       <button class="nbtn" aria-haspopup="true" aria-expanded="false"><span>Kosakata <small lang="zh-Hans">生词</small></span><svg class="ic"><use href="#i-down"/></svg></button>
       <div class="nsub">
         <button data-mode="vocab"><b>Flashcard</b><small lang="zh-Hans">生词 + 补充生词 · kosakata dan kata tambahan</small></button>
-        <button data-mode="quiz"><b>Kuis</b><small>练习 · percakapan, menyimak, membaca</small></button>
         <button data-mode="cl"><b>Kata Penggolong</b><small lang="zh-Hans">量词 · cari penggolong menurut benda</small></button>
       </div>
     </div>
@@ -48,6 +47,9 @@
     </div>
     <div class="ng">
       <button class="nbtn" data-mode="gram"><span>Tata Bahasa <small lang="zh-Hans">语法</small></span></button>
+    </div>
+    <div class="ng">
+      <button class="nbtn" data-mode="quiz"><span>Latihan <small lang="zh-Hans">练习</small></span></button>
     </div>
   </nav>
 </header>
@@ -111,7 +113,7 @@
   <div id="clList" class="groups"></div>
 </main>
 
-<main id="viewQuiz" hidden><div id="qTypes" class="bar"></div><p class="hint">Cukup ketuk jawaban. Susun, rumpang, dan penggolong mengikuti bab yang dipilih di Kosakata.</p><div id="qBox" class="gi2 qbox"></div></main>
+<main id="viewQuiz" hidden><div class="qsel"><button id="qBtn" class="search" aria-haspopup="listbox" aria-expanded="false"></button><div id="qTypes" hidden></div></div><p class="hint">Cukup ketuk jawaban. Susun, rumpang, dan penggolong mengikuti bab yang dipilih di Kosakata.</p><div id="qBox" class="gi2 qbox"></div></main>
 
 <dialog id="gpick">
   <h2>Pilih bab</h2>
