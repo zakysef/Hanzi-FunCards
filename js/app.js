@@ -13,8 +13,9 @@ const PH = { vocab: 'Cari: 你好, nihao, halo…', rad: 'Cari: 氵, shui, air, 
 
 let index = [], cache = {}, deck = [], i = 0, label = '', mode = 'vocab', radData = [], radCh = null, groups = null, all = null, found = [];
 let sel = new Set(store('sel') || []);
-let opt = Object.assign({ hp: false, ha: false, shuf: false, hard: false, sup: true, dk: false }, store('opt') || {});
+let opt = Object.assign({ hp: false, ha: false, shuf: false, hard: false, sup: true }, store('opt') || {});
 let marks = store('marks') || {};
+let dsel = new Set(store('dsel') || []);
 
 const shuffle = d => { for (let k = d.length - 1; k > 0; k--) { const j = Math.random() * (k + 1) | 0; [d[k], d[j]] = [d[j], d[k]]; } return d; };
 const matchTxt = (txt, q) => { const n = norm(txt), n2 = n.replace(/\s+/g, ''); return q.trim().split(/\s+/).every(t => { const x = norm(t); return n.includes(x) || n2.includes(x); }); };
@@ -28,14 +29,13 @@ async function loadAll() {
 }
 let dk = [], kal = {};
 async function build() {
-  if (mode === 'vocab' && opt.dk) { let d = [...dk]; if (opt.hard) d = d.filter(x => marks[key(x)] === 'hard'); if (opt.shuf) shuffle(d); deck = d; i = 0; label = ''; render(); return; }
   if (mode === 'rad') {
     let d = radCards(); if (opt.hard) d = d.filter(x => marks[key(x)] === 'hard'); if (opt.shuf) shuffle(d);
     deck = d; i = 0; label = ''; render(); return;
   }
   try { await Promise.all([...sel].filter(b => !cache[b]).map(async b => { cache[b] = await fetchJSON(`data/bab-${String(b).padStart(2, '0')}.json`); })); }
   catch { $('#info').textContent = 'Gagal memuat data. Buka lewat server/GitHub Pages, bukan file://'; return; }
-  let d = [...sel].sort((a, b) => a - b).flatMap(b => cache[b].map(x => ({ ...x, bab: b })));
+  let d = [...sel].sort((a, b) => a - b).flatMap(b => cache[b].map(x => ({ ...x, bab: b }))).concat(dk.filter(x => dsel.has(x.dk)));
   if (!opt.sup) d = d.filter(x => !x.s);
   if (opt.hard) d = d.filter(x => marks[key(x)] === 'hard'); if (opt.shuf) shuffle(d);
   deck = d; i = 0; label = ''; render();
@@ -85,16 +85,16 @@ function speak(t) {
 $('#btnAudio').onclick = () => { const d = deck[i]; if (d) speak(d.rad ? d.n : $('#card').classList.contains('flipped') && d.ch ? (kal[d.h] ? kal[d.h][0][1] : d.ch) : d.h); };
 
 /* ---------- pilih bab (kosakata) ---------- */
-const drawChips = () => $('#chips').innerHTML = index.map(c => `<label><input type="checkbox" value="${c.bab}" ${sel.has(c.bab) ? 'checked' : ''}>Bab ${c.bab}</label>`).join('');
+const drawChips = () => $('#chips').innerHTML = index.map(c => `<label><input type="checkbox" value="${c.bab}" ${sel.has(c.bab) ? 'checked' : ''}>Bab ${c.bab}</label>`).join('') + '<h3 class="dkh">Kosa Kata pada Diktat</h3>' + [...new Set(dk.map(x => x.dk))].map(b => `<label><input type="checkbox" data-dk value="${b}" ${dsel.has(b) ? 'checked' : ''}>Diktat ${b}</label>`).join('');
 $('#btnPick').onclick = () => { drawChips(); $('#pick').showModal(); };
-$$('[data-q]').forEach(b => b.onclick = () => { const q = b.dataset.q; sel = new Set(index.filter(c => q === 'all' || (q === 'h1' && c.book === 'H1') || (q === 'h2' && c.book === 'H2')).map(c => c.bab)); drawChips(); });
-const labelPick = () => $('#btnPick').textContent = sel.size === index.length ? 'Bab: semua ▾' : `Bab: ${sel.size} ▾`;
-$('#applyPick').onclick = () => { sel = new Set($$('#chips input:checked').map(x => +x.value)); store('sel', [...sel]); $('#pick').close(); labelPick(); build(); };
+$$('[data-q]').forEach(b => b.onclick = () => { const q = b.dataset.q; if (q === 'none') dsel = new Set(); sel = new Set(index.filter(c => q === 'all' || (q === 'h1' && c.book === 'H1') || (q === 'h2' && c.book === 'H2')).map(c => c.bab)); drawChips(); });
+const labelPick = () => $('#btnPick').textContent = (sel.size === index.length ? 'Bab: semua' : `Bab: ${sel.size}`) + (dsel.size ? ` + Diktat: ${dsel.size}` : '') + ' ▾';
+$('#applyPick').onclick = () => { sel = new Set($$('#chips input:checked:not([data-dk])').map(x => +x.value)); dsel = new Set($$('#chips input[data-dk]:checked').map(x => +x.value)); store('sel', [...sel]); store('dsel', [...dsel]); $('#pick').close(); labelPick(); build(); };
 
 /* ---------- pencarian kartu (kosakata & radikal) ---------- */
 function searchVocab(q) {
   const qa = norm(q.trim()), qp = qa.replace(/\s+/g, '').replace(/[1-5]/g, ''), raw = q.trim(), out = [];
-  for (const d of all) {
+  for (const d of all.concat(dk)) {
     const pn = norm(d.p).replace(/\s+/g, ''), an = norm(d.a); let s = 9;
     if (d.h === raw || (qp && pn === qp) || an === qa) s = 0;
     else if (d.h.startsWith(raw) || (qp && pn.startsWith(qp)) || an.startsWith(qa)) s = 1;
@@ -113,7 +113,7 @@ async function runSearch() {
     if (!all) { ul.innerHTML = '<li class="none">Memuat…</li>'; try { await loadAll(); } catch { ul.innerHTML = '<li class="none">Gagal memuat data.</li>'; return; } if ($('#q2').value.trim() !== q) return; }
     found = searchVocab(q).slice(0, 60);
   }
-  ul.innerHTML = found.length ? found.map((d, k) => `<li><button data-k="${k}"><span class="rh" lang="zh-Hans">${esc(d.h)}</span><span class="rp">${esc(d.p)}</span><span class="ra">${esc(d.a)}</span><span class="rb">${d.rad ? 'Radikal ' + d.no : 'Bab ' + d.bab + (d.s ? ' · 补充' : '')}</span></button></li>`).join('') : '<li class="none">Tidak ditemukan.</li>';
+  ul.innerHTML = found.length ? found.map((d, k) => `<li><button data-k="${k}"><span class="rh" lang="zh-Hans">${esc(d.h)}</span><span class="rp">${esc(d.p)}</span><span class="ra">${esc(d.a)}</span><span class="rb">${d.rad ? 'Radikal ' + d.no : d.dk ? 'Diktat ' + d.dk : 'Bab ' + d.bab + (d.s ? ' · 补充' : '')}</span></button></li>`).join('') : '<li class="none">Tidak ditemukan.</li>';
 }
 $('#q2').addEventListener('input', runSearch);
 $('#q2').addEventListener('focus', () => { if ($('#q2').value.trim()) runSearch(); });
@@ -291,7 +291,7 @@ $('#clq').addEventListener('input', () => { if (cl) showCl(); });
 (async () => {
   try { index = await fetchJSON('data/index.json'); }
   catch { $('#info').textContent = 'Gagal memuat data. Buka lewat server/GitHub Pages, bukan file://'; return; }
-  if (!sel.size) sel = new Set(index.map(c => c.bab));
+  if (!sel.size && !dsel.size) sel = new Set(index.map(c => c.bab));
   try { radData = (await fetchJSON('data/radikal.json')).data; radCh = await fetchJSON('data/radikal-guratan.json'); } catch { radData = []; }
   try { dk = await fetchJSON('data/diktat.json'); kal = await fetchJSON('data/kalimat.json'); } catch {}
   labelPick(); setMode('vocab');

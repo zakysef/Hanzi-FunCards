@@ -225,3 +225,18 @@ header{position:fixed;top:12px;left:0;right:0;margin:0 auto;width:min(1100px,cal
 .tag.sup{background:linear-gradient(135deg,#43334c,#a3306f)}
 
 .qbox{width:100%;max-width:640px;display:flex;flex-direction:column;gap:12px;font-size:1rem}.qbox .sent2{font-size:1.6rem}.qrow{display:flex;flex-wrap:wrap;gap:8px;min-height:44px}.qrow button{font-size:1.2rem}
+
+/* warna solid + dekorasi */
+:root{--grad:#43334c;--grad-soft:#b3226f}
+header{background:#43334c;border-bottom:4px solid #e83c91}
+body{background:radial-gradient(#ff85bb55 2px,transparent 3px) 0 0/28px 28px,#f5f5f5}
+body::before,body::after{content:"✿";position:fixed;z-index:-1;font-size:11rem;color:#ff85bb;opacity:.3;pointer-events:none}
+body::before{left:-2rem;bottom:-2rem}body::after{right:-1rem;top:5rem;content:"✱"}
+.card .face{justify-content:safe center}
+.face.back{background:#fff}
+.back .tag{position:static;align-self:flex-start;flex:none}
+.back .gram{text-align:center;width:100%}.back .gram .sent{font-size:1.35rem}.back .gram .py{font-size:.95rem;font-weight:400}.back .gram .id{font-size:.9rem}
+.card:has(.back .gram+.gram){height:min(36rem,76vh)!important}
+.dkh{grid-column:1/-1;font-size:.9rem;margin-top:6px}
+.qbox{border:2px solid #43334c;box-shadow:8px 8px 0 #ff85bb;text-align:center}
+.qrow{justify-content:center}.qrow button.right{background:#1f7a4d;color:#fff;border-color:#1f7a4d}.qrow button.wrong{background:#b3226f;color:#fff}
