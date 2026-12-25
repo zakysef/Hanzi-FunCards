@@ -65,7 +65,21 @@ let x0 = null;
 $('#card').addEventListener('touchstart', e => x0 = e.touches[0].clientX, { passive: true });
 $('#card').addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 60) go(dx < 0 ? 1 : -1); });
 $$('[data-opt]').forEach(b => { b.setAttribute('aria-pressed', opt[b.dataset.opt]); b.onclick = () => { opt[b.dataset.opt] = !opt[b.dataset.opt]; b.setAttribute('aria-pressed', opt[b.dataset.opt]); store('opt', opt); build(); }; });
-$$('[data-mark]').forEach(b => b.onclick = () => { const d = deck[i]; if (!d) return; marks[key(d)] = marks[key(d)] === b.dataset.mark ? undefined : b.dataset.mark; store('marks', marks); render(); });
+$$('[data-mark]').forEach(b => b.onclick = () => { const d = deck[i]; if (!d) return; if (b.dataset.mark === 'ok' && marks[key(d)] !== 'ok') return testWrite(d); marks[key(d)] = marks[key(d)] === b.dataset.mark ? undefined : b.dataset.mark; store('marks', marks); render(); });
+
+function testWrite(d) {
+  const chars = d.rad ? [d.h] : [...d.h].filter(c => /[\u4e00-\u9fff]/.test(c));
+  if (!window.HanziWriter || !chars.length) return alert('Latihan menulis belum bisa dimuat. Periksa koneksi.');
+  const dlg = $('#hafal'); let k = 0;
+  const next = () => {
+    $('#hafalBox').innerHTML = ''; $('#hafalInfo').textContent = `Tulis aksara ${k + 1} dari ${chars.length}: ${d.a} (${d.p})`;
+    HanziWriter.create($('#hafalBox'), chars[k], { width: 240, height: 240, padding: 10, showCharacter: false, showOutline: false, drawingColor: '#e83c91', strokeColor: '#43334c',
+      charDataLoader: (c, ok, bad) => loadData(d, c).then(ok).catch(bad), onLoadCharDataError: () => $('#hafalInfo').textContent = 'Data guratan tidak tersedia.' })
+      .quiz({ showHintAfterMisses: 3, onComplete: () => setTimeout(() => { if (!dlg.open) return; if (++k < chars.length) return next(); marks[key(d)] = 'ok'; store('marks', marks); dlg.close(); render(); window.celebrate && celebrate(true); }, 700) });
+  };
+  dlg.showModal(); next();
+}
+$('#hafalClose').onclick = () => $('#hafal').close();
 
 /* ---------- audio ---------- */
 let voices = [];

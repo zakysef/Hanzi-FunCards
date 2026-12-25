@@ -241,15 +241,44 @@ body::before{left:-2rem;bottom:-2rem}body::after{right:-1rem;top:5rem;content:"�
 .qbox{border:2px solid #43334c;box-shadow:8px 8px 0 #ff85bb;text-align:center}
 .qrow{justify-content:center}.qrow button.right{background:#1f7a4d;color:#fff;border-color:#1f7a4d}.qrow button.wrong{background:#b3226f;color:#fff}
 
-/* lukisan tinta: gunung, sakura, bangau */
-body{background:#f5f5f5}
-body::before,body::after{content:"";position:fixed;z-index:-1;pointer-events:none;opacity:1;font-size:0}
-body::before{left:0;right:0;bottom:0;top:auto;height:min(34vh,260px);background:url(gunung.svg) center bottom/cover no-repeat}
-body::after{right:0;top:0;left:auto;width:min(46vw,440px);aspect-ratio:16/9;background:url(sakura.svg) top right/contain no-repeat;opacity:.85}
 .qbox{box-shadow:none;border-color:#43334c;background:#fff}
 .qsel{position:relative;width:100%;max-width:640px}
 .qsel .search{background-image:none;padding-left:18px;text-align:left;font-weight:600;cursor:pointer}
 #qTypes{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;background:#fff;border:2px solid #43334c;border-radius:14px;padding:6px;display:flex;flex-direction:column}
 #qTypes .chip{border:0;justify-content:flex-start}
-.qbox .qrow{flex-direction:column}.qbox .qrow:has(button:nth-child(4)),.qbox .qrow:empty{flex-direction:row}
+.qbox .qrow{flex-direction:row;flex-wrap:wrap;justify-content:center}
 @media (max-width:760px){.bar-top{flex:1;justify-content:space-between}body::after{width:56vw;opacity:.55}.brand{font-size:.9rem}}
+
+/* lanskap */
+body{background:#fdf9ec;background:linear-gradient(#e3f1e7,#fdf9ec 60%) fixed}
+body::before,body::after{display:none}
+#scene{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#scene img{position:absolute}
+#scene .ranting{right:-30px;top:62px;width:min(40vw,520px);transform:scaleX(-1);transform-origin:center}
+#scene .petal{top:-30px;width:18px;animation:gugur linear infinite}
+@keyframes gugur{to{translate:-18vw 108vh;rotate:420deg}}
+.burst{position:fixed;width:20px;z-index:99;pointer-events:none;animation:sebar 1s ease-out forwards}
+@keyframes sebar{to{translate:var(--x) var(--y);rotate:360deg;opacity:0}}
+.qbox .line{min-height:64px;justify-content:flex-start;border-bottom:2px solid #d9c9d4;padding-bottom:10px;touch-action:none}
+.qbox .line button,.qbox .bank button{box-shadow:0 3px 0 #43334c55;border-radius:12px;background:#fff;cursor:grab}
+.note.ok{background:#e3f4e9;color:#14573a;animation:pop .35s}
+@keyframes pop{50%{scale:1.05}}
+#hafal{text-align:center}#hafalBox{display:flex;justify-content:center;margin:8px 0}#hafalBox svg{border:2px dashed #ff85bb;border-radius:14px}
+@media (max-width:760px){#scene .ranting{width:66vw;opacity:.65}}
+@media (prefers-reduced-motion:reduce){#scene *,.burst{animation:none!important}#scene .petal{display:none}}
+footer{background:#fdf9ecee;border-radius:14px;padding:10px 16px;margin-bottom:12px}.side{background:#fffffff2!important}
+
+/* 山水: gunung, air, bangau, koi */
+body{background:linear-gradient(#f4faf7,#fffdf7) fixed}
+#scene .alam{position:absolute;left:0;right:0;bottom:0;height:clamp(220px,46vh,460px)}
+#scene .shanshui{left:0;bottom:34px;width:100%;height:calc(100% - 34px);object-fit:cover;object-position:bottom}
+#scene .air{position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(#72c6c6,#3f9fae)}
+#scene .crane{bottom:44px;height:clamp(90px,21vh,200px);transform-origin:bottom center;animation:napak 6s ease-in-out infinite alternate}
+#scene .c1{left:2%}#scene .c2{left:11%;height:clamp(70px,15vh,140px);animation-delay:-2s}
+#scene .c3{right:10%;height:clamp(75px,17vh,160px);animation-delay:-3s}#scene .c4{right:1%}
+#scene .koi{width:clamp(46px,6vw,96px);animation:renang 14s ease-in-out infinite alternate}
+#scene .k1{left:5%;bottom:0;--x:18vw;--r:100deg}#scene .k2{left:30%;bottom:-8px;--x:-10vw;--r:-70deg;animation-delay:-5s}
+#scene .k3{right:28%;bottom:-6px;--x:12vw;--r:60deg;animation-delay:-8s}#scene .k4{right:4%;bottom:2px;--x:-16vw;--r:-100deg;animation-delay:-3s}
+@keyframes napak{to{rotate:2.5deg}}
+@keyframes renang{from{rotate:var(--r)}to{translate:var(--x) 0;rotate:calc(var(--r) + 18deg)}}
+@media (max-width:760px){#scene .c2,#scene .c3{display:none}#scene .crane{height:110px;opacity:.95}}

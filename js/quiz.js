@@ -12,6 +12,8 @@ const pick = a => a[Math.random() * a.length | 0];
 const mix = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 const clean = s => s.replace(/[^\u4e00-\u9fff0-9]/g, '');
 const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+const WHO = '(我们|你们|他们|她们|我|你|他|她|爸爸|妈妈|哥哥|姐姐|弟弟|妹妹|老师)', WHEN = '((?:今天|明天|昨天|现在|每天|今年|明年|去年|周末|上个周末|上星期|下星期|星期[一二三四五六天]|早上|上午|中午|下午|晚上|[一二三四五六七八九十两]+点(?:半|一刻)?)+)';
+const order = s => s.replace(new RegExp('^' + WHO + WHEN), '$2$1');
 const split = s => window.Intl && Intl.Segmenter ? [...new Intl.Segmenter('zh', { granularity: 'word' }).segment(s)].filter(x => x.isWordLike).map(x => x.segment) : [...clean(s)];
 const say = t => { if (!window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-CN'; u.rate = .75; speechSynthesis.speak(u); };
 window.startQuiz = async () => {
@@ -29,8 +31,8 @@ function ask() {
   const add = (...e) => box.append(...e);
   const score = el('small', ''), fb = el('div', '', 'note'); fb.hidden = true;
   const tally = () => score.textContent = `★ ${ok} dari ${n} · beruntun ${streak}`;
-  const mark = r => { n++; if (r) { ok++; streak++; } else streak = 0; tally(); };
-  const feedback = (r, m) => { fb.hidden = false; fb.textContent = (r ? 'Benar. ' : 'Belum tepat. ') + m; };
+  const mark = r => { window.celebrate(r); n++; if (r) { ok++; streak++; } else streak = 0; tally(); };
+  const feedback = (r, m) => { fb.hidden = false; fb.classList.toggle('ok', r); fb.textContent = (r ? 'Benar. ' : 'Belum tepat. ') + m; };
   const choices = (opts, answer, model) => {
     const r = el('div', '', 'qrow'); let done = false;
     opts.forEach(o => { const b = el('button', o, 'chip'); b.onclick = () => { if (done) return; done = true; const right = o === answer; b.classList.add(right ? 'right' : 'wrong'); [...r.children].find(c => c.textContent === answer).classList.add('right'); mark(right); feedback(right, model); }; r.append(b); });
@@ -47,10 +49,11 @@ function ask() {
   }
   if ((type === 4 || type === 5) && !book.length) add(el('p', 'Pilih minimal satu bab di Kosakata.'));
   else if (type === 4) {
-    const w = pick(book), out = el('div', '', 'qrow'), pool = el('div', '', 'qrow');
+    const w = pick(book), out = el('div', '', 'qrow line'), pool = el('div', '', 'qrow bank');
+    if (window.Sortable) Sortable.create(out, { animation: 160 });
     mix(split(w.ch)).forEach(p => { const b = el('button', p, 'chip'); b.onclick = () => (b.parentNode === pool ? out : pool).append(b); pool.append(b); });
-    const c = el('button', 'Periksa', 'primary'); c.onclick = () => { c.disabled = true; const r = clean(out.textContent) === clean(w.ch); mark(r); feedback(r, `Acuan: ${w.ch}`); };
-    add(el('p', w.ca), out, pool, c);
+    const c = el('button', 'Periksa', 'primary'); c.onclick = () => { c.disabled = true; const r = order(clean(out.textContent)) === order(clean(w.ch)); mark(r); feedback(r, `Contoh susunan: ${w.ch}`); };
+    add(el('p', w.ca), el('small', 'Ketuk kata untuk menyusun, geser untuk menukar urutan.'), out, pool, c);
   } else if (type === 5) {
     const list = book.filter(x => x.ch.includes(x.h)), q = pick(list);
     const others = mix([...new Set(list.map(x => x.h))].filter(h => !q.ch.includes(h))).slice(0, 3);
