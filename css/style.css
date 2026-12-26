@@ -268,41 +268,29 @@ body::before,body::after{display:none}
 @media (prefers-reduced-motion:reduce){#scene *,.burst{animation:none!important}#scene .petal{display:none}}
 footer{background:#fdf9ecee;border-radius:14px;padding:10px 16px;margin-bottom:12px}.side{background:#fffffff2!important}
 
-/* 山水: gunung, air, bangau, koi */
-body{background:linear-gradient(#f4faf7,#fffdf7) fixed}
-#scene .alam{
-  position:absolute;
-  left:0;
-  right:0;
-  bottom:0;
-  height:100vh; /* beri ruang vertikal penuh agar puncak tidak pernah terpotong */
-  pointer-events:none;
-}
-#scene .shanshui{
-  position:absolute;
-  left:50%;
-  bottom:40px; /* sesuaikan agar pas menyambung dengan permukaan air */
-  transform:translateX(-50%);
-  width:100%;
-  height:auto; /* jaga rasio asli gambar */
-  max-height:62vh; /* batasi agar tidak menutupi area kartu/soal di tengah */
-  object-fit:contain; /* mencegah pemotongan gambar */
-  object-position:center bottom;
-}
-#scene .air{
-  position:absolute;
-  left:0;
-  right:0;
-  bottom:0;
-  height:70px;
-  background:linear-gradient(#72c6c6,#3f9fae);
-}
-#scene .crane{bottom:44px;height:clamp(90px,21vh,200px);transform-origin:bottom center;animation:napak 6s ease-in-out infinite alternate}
-#scene .c1{left:2%}#scene .c2{left:11%;height:clamp(70px,15vh,140px);animation-delay:-2s}
-#scene .c3{right:10%;height:clamp(75px,17vh,160px);animation-delay:-3s}#scene .c4{right:1%}
-#scene .koi{width:clamp(46px,6vw,96px);animation:renang 14s ease-in-out infinite alternate}
-#scene .k1{left:5%;bottom:0;--x:18vw;--r:100deg}#scene .k2{left:30%;bottom:-8px;--x:-10vw;--r:-70deg;animation-delay:-5s}
-#scene .k3{right:28%;bottom:-6px;--x:12vw;--r:60deg;animation-delay:-8s}#scene .k4{right:4%;bottom:2px;--x:-16vw;--r:-100deg;animation-delay:-3s}
+/* 山水: gunung dan air diulang secara cermin, jadi tidak pernah terpotong */
+body{background:linear-gradient(#f4faf7,#fffdf7) fixed;padding-bottom:clamp(90px,18vh,170px)}
+#scene .alam{position:absolute;left:0;right:0;bottom:0;height:calc(var(--g) + 6vh);--g:clamp(170px,36vh,400px);--w:clamp(80px,17vh,180px)}
+#scene .gunung,#scene .air{position:absolute;left:0;right:0}
+#scene .gunung{bottom:calc(var(--w)*.45);height:var(--g);background:url(../img/gunung.webp) repeat-x center bottom/auto 100%}
+#scene .air{bottom:0;height:var(--w);background:url(../img/air.webp) repeat-x 0 top/auto 100%;animation:arus 90s linear infinite}
+#scene .depan{height:calc(var(--w)*.55);animation-duration:60s;animation-direction:reverse}
+#scene .crane{bottom:calc(var(--w)*.2);height:clamp(120px,24vh,220px);transform-origin:bottom center;animation:napak 6s ease-in-out infinite alternate}
+#scene .c1{left:8%}#scene .c2{left:24%;height:clamp(75px,15vh,135px);animation-delay:-2s}
+#scene .c3{right:24%;height:clamp(95px,18vh,165px);animation-delay:-3s}#scene .c4{right:8%}
+#scene .koi{left:0;right:auto;top:0;bottom:auto;width:clamp(40px,5vw,84px);offset-anchor:center;offset-rotate:0deg;offset-distance:0%;animation:koi-orbit var(--orbit-duration) linear var(--orbit-delay) infinite,koi-rock 4s ease-in-out var(--rock-delay) infinite alternate}
+#scene .k1{offset-path:ellipse(18px 9px at 10% 6%);--orbit-duration:28s;--orbit-delay:-8s;--rock-delay:-.8s;--spin-duration:46s;--spin-delay:-12s}
+#scene .k2{offset-path:ellipse(22px 11px at 28% 17%);--orbit-duration:34s;--orbit-delay:-17s;--rock-delay:-2.1s}
+#scene .k3{offset-path:ellipse(20px 9px at 46% 8%);--orbit-duration:31s;--orbit-delay:-12s;--rock-delay:-3.2s;--spin-duration:54s;--spin-delay:-27s}
+#scene .k4{offset-path:ellipse(18px 10px at 64% 19%);--orbit-duration:36s;--orbit-delay:-24s;--rock-delay:-1.6s;--spin-duration:50s;--spin-delay:-19s}
+#scene .k1,#scene .k3,#scene .k4{animation:koi-orbit var(--orbit-duration) linear var(--orbit-delay) infinite,koi-rock 4s ease-in-out var(--rock-delay) infinite alternate,koi-spin var(--spin-duration) linear var(--spin-delay) infinite}
+@keyframes arus{to{background-position-x:calc(var(--w)*2688/371)}}
 @keyframes napak{to{rotate:2.5deg}}
-@keyframes renang{from{rotate:var(--r)}to{translate:var(--x) 0;rotate:calc(var(--r) + 18deg)}}
-@media (max-width:760px){#scene .c2,#scene .c3{display:none}#scene .crane{height:110px;opacity:.95}}
+@keyframes koi-orbit{to{offset-distance:100%}}
+@keyframes koi-rock{from{rotate:-2deg}to{rotate:2deg}}
+@keyframes koi-spin{to{transform:rotate(360deg)}}
+#scene .ranting{width:min(30vw,500px);top:72px}
+#info,#viewQuiz>.hint{background:#fffffde8;border-radius:99px;padding:4px 14px;width:fit-content;max-width:calc(100% - 24px);margin-inline:auto}
+footer{font-size:.68rem;background:#fffdf7e6}
+button{transition:transform .12s}button:active{transform:translateY(2px)}
+@media (max-width:760px){#scene .alam{--g:200px;--w:90px}#scene .c2,#scene .c3{display:none}#scene .crane{height:clamp(90px,18vh,130px)}#scene .ranting{width:58vw;opacity:.6;top:56px}}
